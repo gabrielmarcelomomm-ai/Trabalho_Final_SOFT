@@ -1,0 +1,130 @@
+classDiagram
+  direction TB
+  class Pessoa {
+    -String cpf
+    -String nome
+    -LocalDate dataNascimento
+    -Sexo sexo
+    +idade(LocalDate hoje) int
+  }
+  class Doador {
+    -TipoSanguineo tipo
+    -boolean autorizacaoResponsavel
+    -boolean bloqueado
+    +verificarElegibilidade(hoje, doacoesAnteriores, pesoKg) ResultadoElegibilidade
+    +bloquear(String motivo) void
+  }
+  class Profissional {
+    -String registroConselho
+    -Funcao funcao
+    +podeLiberarExame() boolean
+  }
+  class Triagem {
+    -LocalDateTime dataHora
+    -double pesoKg
+    -double hemoglobina
+    -ResultadoTriagem resultado
+    -String motivoInaptidao
+    +avaliar(doacoesAnteriores) ResultadoTriagem
+    +gerarDoacao(dataHora, volumeMl) Doacao
+  }
+  class Doacao {
+    -LocalDateTime dataHora
+    -int volumeMl
+    +registrarResultado(ResultadoExame r) void
+    +possuiReagente() boolean
+    +examesCompletosENegativos() boolean
+    +processarResultados() void
+    +fracionar(fabricas, data) List~Bolsa~
+  }
+  class ResultadoExame {
+    <<record>>
+    TipoExame tipo
+    ResultadoSorologia resultado
+    LocalDate data
+  }
+  class Bolsa {
+    -Componente componente
+    -int volumeMl
+    -LocalDate dataProducao
+    -LocalDate dataValidade
+    -SituacaoBolsa situacao
+    -String motivoDescarte
+    +liberar() void
+    +descartar(String motivo) void
+    +enviar(Componente pedido, TipoSanguineo receptor, LocalDate hoje) void
+    +verificarValidade(LocalDate hoje) void
+    +getTipo() TipoSanguineo
+  }
+  class SituacaoBolsa {
+    <<enumeration>>
+    QUARENTENA
+    LIBERADA
+    DESCARTADA
+    ENVIADA
+    VENCIDA
+  }
+  class Componente {
+    <<enumeration>>
+    HEMACIAS
+    PLAQUETAS
+    PLASMA
+    +validadeDias() int
+    +regra() RegraCompatibilidade
+  }
+  class RegraCompatibilidade {
+    <<interface>>
+    +compativel(TipoSanguineo doador, TipoSanguineo receptor) boolean
+  }
+  class RegraHemacias
+  class RegraPlasma
+  class FabricaHemocomponente {
+    <<abstract>>
+    +criarBolsa(Doacao origem, LocalDate data)* Bolsa
+  }
+  class FabricaHemacias
+  class FabricaPlaquetas
+  class FabricaPlasma
+  class Estoque {
+    -Unidade unidade
+    -Map minimos
+    -List~EstoqueObserver~ observers
+    +definirMinimo(componente, tipo, minimo) void
+    +adicionarObserver(EstoqueObserver o) void
+    +removerObserver(EstoqueObserver o) void
+    +entrada(Bolsa b) void
+    +saida(Bolsa b) void
+    +quantidade(componente, tipo) int
+  }
+  class EstoqueObserver {
+    <<interface>>
+    +estoqueCritico(unidade, componente, tipo, quantidade) void
+  }
+  class AlertaUnidade {
+    +getAlertas() List~String~
+  }
+  class ConvocacaoDoadores {
+    +getConvocados() List~Doador~
+  }
+  Doador "0..1" --> "1" Pessoa : tem
+  Profissional "0..1" --> "1" Pessoa : tem
+  Triagem "*" --> "1" Doador : avalia
+  Triagem "*" --> "1" Profissional : feita por
+  Triagem "1" --> "0..1" Doacao : gera
+  Doacao "1" *-- "0..6" ResultadoExame : exames
+  ResultadoExame "*" --> "1" Profissional : liberado por
+  Doacao "1" *-- "*" Bolsa : fraciona em
+  Bolsa --> SituacaoBolsa
+  Bolsa --> Componente
+  Componente --> RegraCompatibilidade : estratégia
+  RegraCompatibilidade <|.. RegraHemacias
+  RegraCompatibilidade <|.. RegraPlasma
+  FabricaHemocomponente <|-- FabricaHemacias
+  FabricaHemocomponente <|-- FabricaPlaquetas
+  FabricaHemocomponente <|-- FabricaPlasma
+  FabricaHemocomponente ..> Bolsa : cria
+  Doacao ..> FabricaHemocomponente : usa
+  Estoque o-- "*" Bolsa : guarda
+  Estoque o-- "*" EstoqueObserver : avisa
+  EstoqueObserver <|.. AlertaUnidade
+  EstoqueObserver <|.. ConvocacaoDoadores
