@@ -48,6 +48,3 @@ src/test/java/br/udesc/hemocentro/dominio/
     fracionamento/DoacaoTest, bolsa/BolsaTest, estoque/EstoqueTest
 docs/                documento final, diagrama, criticidade e cobertura
 ```
-
-Nenhum método usa `LocalDate.now()`: a data de referência sempre entra como
-parâmetro, para os testes darem o mesmo resultado em qualquer dia.
