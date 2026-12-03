@@ -18,7 +18,7 @@ envio com verificação de compatibilidade e estoque com alerta de nível críti
 | 5. Código e testes unitários | [`src/main/java`](src/main/java) e [`src/test/java`](src/test/java) |
 | 5. Criticidade dos métodos testados | [`docs/criticidade-dos-metodos.pdf`](docs/criticidade-dos-metodos.pdf) e seção 5 do documento |
 | 5. Cobertura dos testes | [`docs/cobertura-jacoco.png`](docs/cobertura-jacoco.png) |
-| 6. Vídeo de demonstração dos testes | link na seção 6 do documento |
+| 6. Vídeo de demonstração dos testes | [youtu.be/dk01sKQMa_4](https://youtu.be/dk01sKQMa_4) e seção 6 do documento |
 
 ## Como rodar os testes
 
